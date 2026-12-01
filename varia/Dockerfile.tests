@@ -8,15 +8,13 @@ ENV RUSTFLAGS="-D warnings"
 
 RUN rustup component add rustfmt clippy
 
-# Build Cargo dependencies for cache
+# Cache built dependencies (using dummy main project)
 COPY Cargo.toml ./
 RUN mkdir src/ && \
-	echo 'pub fn main() {println!("dummy function")}' > src/lib.rs && \
-	cargo build --lib --tests --examples --color=always && \
-	rm -rfv target/*/build/rocket-sentry \
-	        target/*/deps/rocket_sentry-* \
-	        target/*/.fingerprint/rocket-sentry-*
+    echo 'pub fn main() {println!("dummy function")}' > src/lib.rs && \
+    cargo build --all-targets --color=always && \
+    cargo clean --package=rocket-sentry
 
 # Do the actual build
 COPY . .
-RUN cargo build --lib --tests --examples --color=always
+RUN cargo build --all-targets --color=always
